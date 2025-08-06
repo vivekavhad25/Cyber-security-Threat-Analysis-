@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cybersecurity Threat Analysis</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .severity-badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+        .severity-badge.high {
+            background-color: #ff6b6b;
+            color: white;
+        }
+        .severity-badge.medium {
+            background-color: #ffd93d;
+            color: black;
+        }
+        .severity-badge.critical {
+            background-color: #8b0000;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-shield-alt"></i> Cybersecurity Threat Analysis</h1>
+            <p class="subtitle">Advanced Security Log Analysis System</p>
+        </header>
+
+        <div class="main-content">
+            <div class="upload-container">
+                <div class="upload-box" id="dropZone">
+                    <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                    <h2>Upload Log File</h2>
+                    <p>Drag and drop your file here or</p>
+                    <form id="uploadForm" enctype="multipart/form-data">
+                        <input type="file" id="fileInput" accept=".csv,.txt" hidden>
+                        <button type="button" onclick="document.getElementById('fileInput').click()">
+                            <i class="fas fa-file-upload"></i> Choose File
+                        </button>
+                    </form>
+                    <p class="file-info" id="fileInfo">No file chosen</p>
+                </div>
+            </div>
+            
+            <div class="results-container" id="resultsContainer" style="display: none;">
+                <div class="results-header">
+                    <h2><i class="fas fa-chart-bar"></i> Analysis Results</h2>
+                    <div class="status-box" id="statusBox">
+                        <p id="statusText">Analyzing...</p>
+                    </div>
+                </div>
+
+                <div class="analysis-grid">
+                    <div class="chart-container">
+                        <canvas id="threatChart"></canvas>
+                    </div>
+                    
+                    <div class="threats-overview">
+                        <h3><i class="fas fa-exclamation-triangle"></i> Detected Threats</h3>
+                        <div class="threats-list" id="threatsList"></div>
+                    </div>
+                </div>
+
+                <div class="threat-details" id="threatDetails">
+                    <h3><i class="fas fa-info-circle"></i> Threat Details</h3>
+                    <div class="threat-info-grid" id="threatInfoGrid"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const fileInfo = document.getElementById('fileInfo');
+        const resultsContainer = document.getElementById('resultsContainer');
+        const statusBox = document.getElementById('statusBox');
+        const statusText = document.getElementById('statusText');
+        const threatsList = document.getElementById('threatsList');
+        const threatInfoGrid = document.getElementById('threatInfoGrid');
+        let threatChart = null;
+
+        // Threat severity levels and their descriptions
+        const threatSeverity = {
+            'multiple_failed_login_attempts': {
+                level: 'Medium',
+                impact: 'Potential brute force attack',
+                recommendation: 'Implement account lockout after multiple failed attempts'
+            },
+            'suspicious_ip_activity': {
+                level: 'High',
+                impact: 'IP associated with known malicious activities',
+                recommendation: 'Block IP and review security policies'
+            },
+            'unauthorized_access_attempt': {
+                level: 'High',
+                impact: 'Possible data breach or system compromise',
+                recommendation: 'Immediately block IP and investigate source'
+            },
+            'potential_data_exfiltration': {
+                level: 'Critical',
+                impact: 'Possible data theft or leakage of sensitive information',
+                recommendation: 'Immediately investigate file access patterns and implement data loss prevention measures'
+            },
+            'rapid_file_access_pattern': {
+                level: 'High',
+                impact: 'Possible automated data collection or scanning',
+                recommendation: 'Implement rate limiting and monitor file access patterns'
+            },
+            'unusual_time_access': {
+                level: 'Medium',
+                impact: 'Potential unauthorized access during off-hours',
+                recommendation: 'Review access patterns and implement time-based access controls'
+            },
+            'multiple_user_sessions': {
+                level: 'High',
+                impact: 'Possible account sharing or credential theft',
+                recommendation: 'Investigate user activity and implement session management'
+            },
+            'system_file_access_attempt': {
+                level: 'Critical',
+                impact: 'Potential system compromise or privilege escalation',
+                recommendation: 'Immediately block access and audit system file permissions'
+            },
+            'concurrent_access_from_multiple_ips': {
+                level: 'High',
+                impact: 'Possible account compromise or unauthorized access',
+                recommendation: 'Investigate user sessions and implement IP-based access controls'
+            },
+            'rapid_login_attempts': {
+                level: 'Medium',
+                impact: 'Potential automated login attempts',
+                recommendation: 'Implement rate limiting and monitor login patterns'
+            }
+        };
+
+        // Handle file selection
+        fileInput.addEventListener('change', handleFileSelect);
+        
+        // Handle drag and drop
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+        });
+
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('dragover');
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length) {
+                fileInput.files = files;
+                handleFileSelect();
+            }
+        });
+
+        function handleFileSelect() {
+            const file = fileInput.files[0];
+            if (file) {
+                fileInfo.textContent = `Selected: ${file.name}`;
+                uploadFile(file);
+            }
+        }
+
+        function displayThreatDetails(threats) {
+            threatInfoGrid.innerHTML = '';
+            const uniqueThreats = [...new Set(threats)];
+
+            uniqueThreats.forEach(threat => {
+                const threatStr = String(threat || '');
+                // Format the threat string for display
+                const displayThreat = threatStr
+                    .split('_')
+                    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+                    .join(' ');
+
+                const severity = threatSeverity[threatStr] || {
+                    level: 'Unknown',
+                    impact: 'Unknown impact',
+                    recommendation: 'Investigate further'
+                };
+
+                const threatCard = document.createElement('div');
+                threatCard.className = 'threat-card';
+                threatCard.innerHTML = `
+                    <div class="threat-header">
+                        <h4>${displayThreat}</h4>
+                        <span class="severity-badge ${severity.level.toLowerCase()}">${severity.level}</span>
+                    </div>
+                    <div class="threat-body">
+                        <p><strong>Impact:</strong> ${severity.impact}</p>
+                        <p><strong>Recommendation:</strong> ${severity.recommendation}</p>
+                    </div>
+                `;
+                threatInfoGrid.appendChild(threatCard);
+            });
+        }
+
+        function createThreatChart(threats) {
+            const ctx = document.getElementById('threatChart').getContext('2d');
+            
+            if (threatChart) {
+                threatChart.destroy();
+            }
+
+            const threatTypes = {};
+            threats.forEach(threat => {
+                const threatStr = String(threat || '');
+                // Format the threat string for display
+                const displayThreat = threatStr
+                    .split('_')
+                    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+                    .join(' ');
+                threatTypes[displayThreat] = (threatTypes[displayThreat] || 0) + 1;
+            });
+
+            threatChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(threatTypes),
+                    datasets: [{
+                        data: Object.values(threatTypes),
+                        backgroundColor: [
+                            '#ff6b6b',
+                            '#ffd93d',
+                            '#6c5ce7',
+                            '#00b894'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        function uploadFile(file) {
+            const formData = new FormData();
+            formData.append('file', file);
+
+            resultsContainer.style.display = 'block';
+            statusText.textContent = 'Analyzing...';
+            threatsList.innerHTML = '';
+            threatInfoGrid.innerHTML = '';
+
+            fetch('/analyze', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    statusText.textContent = `Error: ${data.error}`;
+                    statusBox.className = 'status-box error';
+                } else {
+                    statusText.textContent = data.status;
+                    statusBox.className = `status-box ${data.threats.length ? 'threat' : 'safe'}`;
+                    
+                    if (data.threats && data.threats.length) {
+                        const threatsHtml = data.threats.map(threat => {
+                            const threatStr = String(threat || '');
+                            const displayThreat = threatStr
+                                .split('_')
+                                .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+                                .join(' ');
+                            return `<div class="threat-item">
+                                <i class="fas fa-exclamation-circle"></i>
+                                ${displayThreat}
+                            </div>`;
+                        }).join('');
+                        threatsList.innerHTML = threatsHtml;
+                        
+                        createThreatChart(data.threats);
+                        displayThreatDetails(data.threats);
+                    }
+                }
+            })
+            .catch(error => {
+                statusText.textContent = `Error: ${error.message}`;
+                statusBox.className = 'status-box error';
+            });
+        }
+    </script>
+</body>
+</html> 

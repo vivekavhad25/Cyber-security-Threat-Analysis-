@@ -1,0 +1,49 @@
+timestamp,log_level,event_type,ip_address,user,details
+2024-03-20 10:15:23,INFO,login_successful,192.168.1.100,john.doe,User login successful
+2024-03-20 10:15:45,INFO,file_access,192.168.1.100,john.doe,/documents/report.pdf
+2024-03-20 10:16:12,WARNING,failed_login,192.168.1.101,-,Failed login attempt
+2024-03-20 10:16:13,WARNING,failed_login,192.168.1.101,-,Failed login attempt
+2024-03-20 10:16:14,WARNING,failed_login,192.168.1.101,-,Failed login attempt
+2024-03-20 10:16:15,WARNING,failed_login,192.168.1.101,-,Failed login attempt
+2024-03-20 10:16:16,WARNING,failed_login,192.168.1.101,-,Failed login attempt
+2024-03-20 10:17:23,INFO,login_successful,192.168.1.102,jane.smith,User login successful
+2024-03-20 10:18:45,ERROR,unauthorized_access,192.168.1.103,-,Unauthorized access attempt to /admin
+2024-03-20 10:19:12,INFO,file_access,192.168.1.102,jane.smith,/documents/presentation.pptx
+2024-03-20 10:20:23,WARNING,suspicious_activity,192.168.1.104,-,Suspicious activity detected
+2024-03-20 10:21:45,INFO,logout,192.168.1.100,john.doe,User logout
+2024-03-20 10:22:12,INFO,login_successful,192.168.1.105,admin,User login successful
+2024-03-20 10:23:45,WARNING,multiple_failed_logins,192.168.1.106,-,Multiple failed login attempts
+2024-03-20 10:24:12,ERROR,unauthorized_access,192.168.1.107,-,Unauthorized access attempt to /system
+2024-03-20 10:25:23,INFO,file_access,192.168.1.105,admin,/documents/budget.xlsx
+2024-03-20 10:26:45,WARNING,suspicious_ip,192.168.1.108,-,Suspicious IP activity detected
+2024-03-20 10:27:12,INFO,login_successful,192.168.1.109,mike.wilson,User login successful
+2024-03-20 10:28:45,INFO,file_access,192.168.1.109,mike.wilson,/documents/meeting_notes.txt
+2024-03-20 10:29:12,WARNING,failed_login,192.168.1.110,-,Failed login attempt
+2024-03-20 10:30:23,INFO,logout,192.168.1.102,jane.smith,User logout
+2024-03-20 10:31:45,ERROR,unauthorized_access,192.168.1.111,-,Unauthorized access attempt to /confidential
+2024-03-20 10:32:12,INFO,file_access,192.168.1.105,admin,/confidential/passwords.txt
+2024-03-20 10:33:23,INFO,file_access,192.168.1.105,admin,/confidential/keys.txt
+2024-03-20 10:34:45,INFO,file_access,192.168.1.105,admin,/confidential/secrets.txt
+2024-03-20 10:35:12,INFO,file_access,192.168.1.105,admin,/confidential/credentials.txt
+2024-03-20 10:36:23,INFO,file_access,192.168.1.105,admin,/confidential/backup.txt
+2024-03-20 10:37:45,INFO,file_access,192.168.1.105,admin,/confidential/settings.txt
+2024-03-20 10:38:12,INFO,file_access,192.168.1.105,admin,/confidential/config.txt
+2024-03-20 10:39:23,INFO,file_access,192.168.1.105,admin,/confidential/database.txt
+2024-03-20 10:40:45,INFO,file_access,192.168.1.105,admin,/confidential/security.txt
+2024-03-20 10:41:12,INFO,file_access,192.168.1.105,admin,/confidential/network.txt
+2024-03-20 02:15:23,INFO,login_successful,192.168.1.112,sarah.jones,User login successful
+2024-03-20 02:16:45,INFO,file_access,192.168.1.112,sarah.jones,/documents/report.pdf
+2024-03-20 02:17:12,INFO,file_access,192.168.1.112,sarah.jones,/documents/presentation.pptx
+2024-03-20 02:18:23,INFO,file_access,192.168.1.112,sarah.jones,/documents/budget.xlsx
+2024-03-20 02:19:45,INFO,login_successful,192.168.1.113,sarah.jones,User login successful
+2024-03-20 02:20:12,INFO,login_successful,192.168.1.114,sarah.jones,User login successful
+2024-03-20 02:21:23,INFO,login_successful,192.168.1.115,sarah.jones,User login successful
+2024-03-20 02:22:45,INFO,file_access,192.168.1.113,sarah.jones,/system/config.txt
+2024-03-20 02:23:12,INFO,file_access,192.168.1.114,sarah.jones,/bin/system.log
+2024-03-20 02:24:23,INFO,file_access,192.168.1.115,sarah.jones,/etc/passwd
+2024-03-20 02:25:45,INFO,login_successful,192.168.1.116,admin,User login successful
+2024-03-20 02:26:12,INFO,login_successful,192.168.1.117,admin,User login successful
+2024-03-20 02:27:23,INFO,login_successful,192.168.1.118,admin,User login successful
+2024-03-20 02:28:45,INFO,login_successful,192.168.1.119,admin,User login successful
+2024-03-20 02:29:12,INFO,login_successful,192.168.1.120,admin,User login successful
+2024-03-20 02:30:23,INFO,login_successful,192.168.1.121,admin,User login successful 
